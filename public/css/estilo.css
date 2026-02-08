@@ -1,0 +1,201 @@
+        :root {
+            --primary-color: #00e676; /* Verde padel */
+            --dark-bg: #1a1d20;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        /* Estructura del Layout */
+        #wrapper {
+            display: flex;
+            width: 100%;
+        }
+
+        #sidebar-wrapper {
+            min-height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--dark-bg);
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        #page-content-wrapper {
+            width: 100%;
+            background: #f4f7f6;
+        }
+
+        /* Sidebar Links */
+        .sidebar-heading {
+            font-size: 1.25rem;
+            padding: 2rem 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .list-group-item {
+            border: none;
+            padding: 12px 20px;
+            margin: 5px 15px;
+            border-radius: 8px !important;
+            background: transparent;
+            color: #adb5bd;
+            transition: 0.3s;
+        }
+
+        .list-group-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--primary-color);
+        }
+
+        .list-group-item.active {
+            background-color: var(--primary-color) !important;
+            color: #000 !important;
+            font-weight: 600;
+        }
+
+        /* Tarjetas de Horarios */
+        .table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .time-column {
+            background: #f8f9fa;
+            font-weight: 600;
+            width: 100px;
+            text-align: center;
+        }
+
+        .slot-card {
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            border-left: 4px solid;
+            margin: 2px;
+        }
+
+        .slot-available {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-color: #4caf50;
+        }
+
+        .slot-available:hover {
+            background-color: #c8e6c9;
+            transform: scale(1.02);
+        }
+
+        .slot-booked {
+            background-color: #fff3e0;
+            color: #e65100;
+            border-color: #ff9800;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            color: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        /* FullCalendar - Estilos personalizados */
+        #profesor-calendar {
+            min-height: 400px;
+        }
+
+        #profesor-calendar .fc-toolbar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        #profesor-calendar .fc-button {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            color: #000 !important;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        #profesor-calendar .fc-button:hover {
+            background-color: #00c864 !important;
+            border-color: #00c864 !important;
+        }
+
+        #profesor-calendar .fc-button-active {
+            background-color: var(--dark-bg) !important;
+            border-color: var(--dark-bg) !important;
+            color: var(--primary-color) !important;
+        }
+
+        #profesor-calendar .fc-daygrid-event {
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            border: none;
+        }
+
+        #profesor-calendar .fc-event {
+            cursor: pointer;
+        }
+
+        #profesor-calendar .fc-day-today {
+            background-color: rgba(0, 230, 118, 0.08) !important;
+        }
+
+        /* Ajuste móvil */
+        @media (max-width: 768px) {
+            #sidebar-wrapper { margin-left: -260px; position: absolute; z-index: 1000; }
+            #wrapper.toggled #sidebar-wrapper { margin-left: 0; }
+
+            /* FullCalendar responsivo */
+            #profesor-calendar .fc-toolbar {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            #profesor-calendar .fc-toolbar-chunk {
+                display: flex;
+                justify-content: center;
+            }
+
+            #profesor-calendar .fc-toolbar-title {
+                font-size: 1rem;
+            }
+
+            #profesor-calendar .fc-button {
+                font-size: 0.75rem;
+                padding: 4px 8px;
+            }
+
+            #profesor-calendar .fc-daygrid-event {
+                font-size: 0.7rem;
+                padding: 1px 4px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            #profesor-calendar .fc-header-toolbar {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            #profesor-calendar .fc-col-header-cell-cushion {
+                font-size: 0.75rem;
+            }
+
+            #profesor-calendar .fc-daygrid-day-number {
+                font-size: 0.8rem;
+            }
+        }
