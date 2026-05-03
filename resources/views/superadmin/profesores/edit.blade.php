@@ -14,12 +14,14 @@
             @csrf
             @method('PATCH')
             <div class="mb-3">
-                <label for="nombre" class="form-label">Nombre</label>
-                <input type="text" name="nombre" id="nombre" class="form-control" value="{{ $profesor->nombre }}" required>
+                <label for="nombre" class="form-label">Nombre completo</label>
+                <input type="text" name="nombre" id="nombre" class="form-control @error('nombre') is-invalid @enderror" value="{{ old('nombre', $profesor->nombre) }}" required>
+                @error('nombre')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
-                <input type="email" name="email" id="email" class="form-control" value="{{ $profesor->email }}" required>
+                <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $profesor->email) }}" required>
+                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="d-flex gap-2">
                 <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Actualizar</button>

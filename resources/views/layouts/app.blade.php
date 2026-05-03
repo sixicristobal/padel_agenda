@@ -29,7 +29,10 @@
                     <i class="bi bi-speedometer2 me-3"></i>Panel Admin
                 </a>
                 <a href="{{ route('superadmin.profesores.index') }}" class="list-group-item {{ request()->routeIs('superadmin.profesores.*') ? 'active' : '' }}">
-                    <i class="bi bi-people me-3"></i>Profesores
+                    <i class="bi bi-person-badge me-3"></i>Profesores
+                </a>
+                <a href="{{ route('superadmin.alumnos.index') }}" class="list-group-item {{ request()->routeIs('superadmin.alumnos.*') ? 'active' : '' }}">
+                    <i class="bi bi-people me-3"></i>Alumnos
                 </a>
                 <a href="{{ route('superadmin.suscripciones.index') }}" class="list-group-item {{ request()->routeIs('superadmin.suscripciones.*') ? 'active' : '' }}">
                     <i class="bi bi-credit-card me-3"></i>Suscripciones
@@ -218,3 +221,9 @@
 
 </body>
 </html>
+
+
+
+
+U5ZHKkkodj
+

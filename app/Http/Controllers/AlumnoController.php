@@ -2,29 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAlumnoRequest;
+use App\Mail\CredencialesAlumno;
 use App\Models\Alumno;
 use App\Models\Clase;
-use App\Models\Profesor;
 use App\Models\User;
-use App\Mail\CredencialesAlumno;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class AlumnoController extends Controller
 {
-    private function getProfesor()
-    {
-        return Profesor::where('email', Auth::user()->email)->first();
-    }
+    use \App\Traits\HasProfesor;
 
     public function index()
     {
-        $profesor = $this->getProfesor();
-        $profesorId = $profesor ? $profesor->id_profesor : 0;
+        $profesorId = $this->getProfesorId();
         $alumnos = Alumno::with('clases')->where('id_profesor', $profesorId)->orderBy('nombre')->get();
+
         return view('profesor.alumnos.index', compact('alumnos'));
     }
 
@@ -33,30 +28,27 @@ class AlumnoController extends Controller
         return view('profesor.alumnos.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreAlumnoRequest $request)
     {
         $request->validate([
-            'nombre'   => 'required|string|max:255',
-            'email'    => 'required|email|unique:alumnos,email|unique:users,email',
-            'telefono' => 'nullable|string|max:20',
+            'email' => 'unique:alumnos,email|unique:users,email',
         ]);
 
         $profesor = $this->getProfesor();
 
         $alumno = Alumno::create([
-            'nombre'      => $request->nombre,
-            'email'       => $request->email,
-            'telefono'    => $request->telefono,
+            'nombre' => $request->nombre,
+            'email' => $request->email,
+            'telefono' => $request->telefono,
             'id_profesor' => $profesor->id_profesor,
-            'estado'      => 'Activo',
+            'estado' => 'Activo',
         ]);
 
-        // Auto-crear usuario para el alumno
         $msgExtra = '';
         $tempPassword = Str::random(10);
         $user = User::create([
-            'name'     => $alumno->nombre,
-            'email'    => $alumno->email,
+            'name' => $alumno->nombre,
+            'email' => $alumno->email,
             'password' => Hash::make($tempPassword),
         ]);
         $user->assignRole('alumno');
@@ -72,36 +64,34 @@ class AlumnoController extends Controller
             $msgExtra = " Se creó la cuenta de usuario (contraseña temporal: {$tempPassword}). No se pudo enviar el email.";
         }
 
-        return redirect()->route('profesor.alumnos.index')->with('status', 'Alumno creado correctamente.' . $msgExtra);
+        return redirect()->route('profesor.alumnos.index')->with('status', 'Alumno creado correctamente.'.$msgExtra);
     }
 
     public function edit($id)
     {
-        $profesor = $this->getProfesor();
+        $profesorId = $this->getProfesorId();
         $alumno = Alumno::where('id_alumno', $id)
-            ->where('id_profesor', $profesor->id_profesor)
+            ->where('id_profesor', $profesorId)
             ->firstOrFail();
 
         return view('profesor.alumnos.edit', compact('alumno'));
     }
 
-    public function update(Request $request, $id)
+    public function update(StoreAlumnoRequest $request, $id)
     {
         $request->validate([
-            'nombre'   => 'required|string|max:255',
-            'telefono' => 'nullable|string|max:20',
-            'estado'   => 'required|in:Activo,Inactivo',
+            'estado' => 'required|in:Activo,Inactivo',
         ]);
 
-        $profesor = $this->getProfesor();
+        $profesorId = $this->getProfesorId();
         $alumno = Alumno::where('id_alumno', $id)
-            ->where('id_profesor', $profesor->id_profesor)
+            ->where('id_profesor', $profesorId)
             ->firstOrFail();
 
         $alumno->update([
-            'nombre'   => $request->nombre,
+            'nombre' => $request->nombre,
             'telefono' => $request->telefono,
-            'estado'   => $request->estado,
+            'estado' => $request->estado,
         ]);
 
         return redirect()->route('profesor.alumnos.index')->with('status', 'Alumno actualizado correctamente.');
@@ -109,12 +99,11 @@ class AlumnoController extends Controller
 
     public function destroy($id)
     {
-        $profesor = $this->getProfesor();
+        $profesorId = $this->getProfesorId();
         $alumno = Alumno::where('id_alumno', $id)
-            ->where('id_profesor', $profesor->id_profesor)
+            ->where('id_profesor', $profesorId)
             ->firstOrFail();
 
-        // Verificar si tiene clases programadas
         $clasesActivas = $alumno->clases()->where('estado', 'Programada')->count();
         if ($clasesActivas > 0) {
             return redirect()->route('profesor.alumnos.index')
@@ -133,10 +122,8 @@ class AlumnoController extends Controller
             ->where('id_profesor', $profesor->id_profesor)
             ->firstOrFail();
 
-        // Desactivar alumno
         $alumno->update(['estado' => 'Inactivo']);
 
-        // Eliminar todas las clases futuras con estado "Programada"
         $eliminadas = Clase::where('id_alumno', $id)
             ->where('id_profesor', $profesor->id_profesor)
             ->where('estado', 'Programada')

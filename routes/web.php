@@ -1,20 +1,22 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\AlumnoController;
-use App\Http\Controllers\ClaseController;
-use App\Http\Controllers\AgendaProfesorController;
 use App\Http\Controllers\AgendaAlumnoController;
-use App\Http\Controllers\RolAdminController;
-use App\Http\Controllers\SuscripcionController;
-use App\Http\Controllers\MovimientoController;
-use App\Http\Controllers\ProfesorAdminController;
-use App\Http\Controllers\SuperAdminController;
-use App\Http\Controllers\TurnoDisponibleController;
-use App\Http\Controllers\MovimientoProfesorController;
+use App\Http\Controllers\AgendaProfesorController;
+use App\Http\Controllers\AlumnoAdminController;
+use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\CanchaProfesorController;
-
+use App\Http\Controllers\ClaseController;
+use App\Http\Controllers\MovimientoController;
+use App\Http\Controllers\MovimientoProfesorController;
+use App\Http\Controllers\PagoAlumnoController;
+use App\Http\Controllers\PagoCanchaController;
+use App\Http\Controllers\ProfesorAdminController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RolAdminController;
+use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\SuscripcionController;
+use App\Http\Controllers\TurnoDisponibleController;
+use Illuminate\Support\Facades\Route;
 
 // Página principal
 Route::get('/', function () {
@@ -35,9 +37,8 @@ Route::middleware('auth')->group(function () {
 
 // Panel y gestión PROFESOR
 Route::middleware(['auth', 'role:profesor'])->prefix('profesor')->name('profesor.')->group(function () {
-    Route::get('/panel', function() {
+    Route::get('/panel', function () {
         return view('profesor.panel');
-
 
     })->name('panel');
     Route::resource('clases', AgendaProfesorController::class);
@@ -53,11 +54,15 @@ Route::middleware(['auth', 'role:profesor'])->prefix('profesor')->name('profesor
     Route::get('/turnos', [TurnoDisponibleController::class, 'index'])->name('turnos.index');
     Route::post('/turnos', [TurnoDisponibleController::class, 'store'])->name('turnos.store');
     Route::delete('/turnos/{id}', [TurnoDisponibleController::class, 'destroy'])->name('turnos.destroy');
+    // Gestión de Pagos
+    Route::resource('pagos', PagoAlumnoController::class)->except(['show']);
+    Route::resource('pagos-cancha', PagoCanchaController::class)->except(['show']);
+    Route::patch('/pagos-cancha/{id}/pagado', [PagoCanchaController::class, 'marcarPagado'])->name('pagos-cancha.pagado');
 });
 
 // Panel y gestión ALUMNO
 Route::middleware(['auth', 'role:alumno'])->prefix('alumno')->name('alumno.')->group(function () {
-    Route::get('/panel', function() {
+    Route::get('/panel', function () {
         return view('alumno.panel');
     })->name('panel');
     Route::get('/agenda', [AgendaAlumnoController::class, 'index'])->name('agenda');
@@ -68,6 +73,7 @@ Route::middleware(['auth', 'role:alumno'])->prefix('alumno')->name('alumno.')->g
 Route::middleware(['auth', 'role:superAdmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/panel', [SuperAdminController::class, 'panel'])->name('panel');
     Route::resource('profesores', ProfesorAdminController::class)->names('profesores');
+    Route::resource('alumnos', AlumnoAdminController::class)->names('alumnos');
     Route::get('/roles', [RolAdminController::class, 'index'])->name('roles.index');
     Route::post('/roles/assign', [RolAdminController::class, 'assign'])->name('roles.assign');
     Route::resource('suscripciones', SuscripcionController::class)->except(['show']);
